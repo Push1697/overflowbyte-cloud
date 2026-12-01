@@ -18,6 +18,8 @@ export type PostFrontmatter = {
   draft?: boolean;
   /** Card thumbnail; see coverImage() for the fallback. */
   cover?: string;
+  /** YouTube video ID this article accompanies; lists it under "Video explainers". */
+  video?: string;
 };
 
 /** The frontmatter cover, else the first image in the article body. */
@@ -70,6 +72,14 @@ export function getArchivePosts(): Post[] {
   return getPostSlugs()
     .map(getPost)
     .filter((p): p is Post => p !== null && Boolean(p.frontmatter.source))
+    .sort((a, b) => toTime(b.frontmatter.date) - toTime(a.frontmatter.date));
+}
+
+/** Companion articles for YouTube videos, newest first. */
+export function getVideoPosts(): Post[] {
+  return getPostSlugs()
+    .map(getPost)
+    .filter((p): p is Post => p !== null && Boolean(p.frontmatter.video))
     .sort((a, b) => toTime(b.frontmatter.date) - toTime(a.frontmatter.date));
 }
 

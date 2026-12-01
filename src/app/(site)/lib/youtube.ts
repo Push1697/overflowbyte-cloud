@@ -15,6 +15,18 @@ export type Video = {
 
 export const VIDEOS: Video[] = [
   {
+    id: 'PV6P8d06SBs',
+    title: 'Kubernetes Services Explained: ClusterIP vs NodePort vs LoadBalancer vs Ingress',
+    date: '2026-11-27',
+    pages: [],
+  },
+  {
+    id: 'AQPAYKOSVIc',
+    title: 'TLS Handshake Explained in an Easy Way: ClientHello, Certificates & a Real Debugging Story',
+    date: '2026-11-23',
+    pages: [],
+  },
+  {
     id: 'WxCOK2QE1wE',
     title: 'Kubernetes Control Plane Explained Simply: API Server, etcd, Scheduler, Kubelet',
     date: '2026-11-22',
@@ -108,9 +120,21 @@ export const VIDEOS: Video[] = [
   },
 ];
 
-export function videosFor(section: 'blog' | 'notes' | 'newsletter', slug: string): Video[] {
+/**
+ * Videos for a page: those mapped to it above, plus the one named in the
+ * article's own `video:` frontmatter, without duplicates.
+ */
+export function videosFor(
+  section: 'blog' | 'notes' | 'newsletter',
+  slug: string,
+  frontmatterVideo?: string,
+): Video[] {
   const page = `${section}/${slug}`;
-  return VIDEOS.filter((v) => v.pages.includes(page));
+  return VIDEOS.filter((v) => v.id === frontmatterVideo || v.pages.includes(page));
+}
+
+export function videoById(id: string): Video | null {
+  return VIDEOS.find((v) => v.id === id) ?? null;
 }
 
 /** Newest uploads first. */

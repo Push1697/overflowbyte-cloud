@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faCopy, faTerminal } from '@fortawesome/free-solid-svg-icons';
 import Mermaid from './Mermaid';
+import FlowSteps from './FlowSteps';
+import TerminalReplay from './TerminalReplay';
 
 type CodeProps = { className?: string; children?: React.ReactNode };
 
@@ -23,6 +25,13 @@ export default function TerminalCodeBlock({ children }: { children?: React.React
 
   if (/language-mermaid/.test(className)) {
     return <Mermaid chart={codeString} />;
+  }
+  // Animated blocks authors can write in plain markdown.
+  if (/language-flow\b/.test(className)) {
+    return <FlowSteps source={codeString} />;
+  }
+  if (/language-replay\b/.test(className)) {
+    return <TerminalReplay source={codeString} />;
   }
 
   const lang = className.match(/language-([a-zA-Z0-9_-]+)/)?.[1] ?? '';

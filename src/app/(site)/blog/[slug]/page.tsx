@@ -91,9 +91,13 @@ export default async function BlogPostPage({
   const hasLab = slug.startsWith('01-');
   const deckSlug = DECK_FOR_POST[slug];
   const flagshipNum = /^\d{2}-/.test(slug) ? slug.slice(0, 2) : null;
-  const origin = frontmatter.source === 'medium' ? 'From Medium' : 'From the archive';
+  const origin = frontmatter.video
+    ? 'Video companion'
+    : frontmatter.source === 'medium'
+      ? 'From Medium'
+      : 'From the archive';
   const visuals = POST_VIZ[slug] ?? [];
-  const videos = videosFor('blog', slug);
+  const videos = videosFor('blog', slug, frontmatter.video);
   const canonicalHost = canonical && URL.canParse(canonical) ? new URL(canonical).hostname : null;
 
   return (

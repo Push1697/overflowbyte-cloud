@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faMedium } from '@fortawesome/free-brands-svg-icons';
+import { faMedium, faYoutube } from '@fortawesome/free-brands-svg-icons';
 import {
   faArrowRight,
   faBoxArchive,
@@ -11,7 +11,8 @@ import {
   faUpRightFromSquare,
   faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons';
-import { getArchivePosts } from '../lib/posts';
+import { coverImage, getArchivePosts, getVideoPosts } from '../lib/posts';
+import { YOUTUBE_CHANNEL } from '../lib/youtube';
 
 export const metadata: Metadata = {
   title: 'Technical deep-dives — OverflowByte',
@@ -165,6 +166,7 @@ const FLAGSHIPS: Flagship[] = [
 
 export default function BlogIndexPage() {
   const archive = getArchivePosts();
+  const videoPosts = getVideoPosts();
 
   return (
     <div className="shell section">
@@ -272,6 +274,74 @@ export default function BlogIndexPage() {
             </article>
         ))}
       </div>
+
+      {videoPosts.length > 0 && (
+        <section style={{ marginTop: 'var(--section)' }} aria-labelledby="videos-title">
+          <header style={{ maxWidth: '56rem', marginBottom: 'clamp(1.5rem, 4vw, 2.25rem)' }}>
+            <p className="eyebrow">
+              <FontAwesomeIcon icon={faYoutube} className="fa-ico" />
+              Video explainers
+            </p>
+            <h2 id="videos-title" style={{ fontSize: 'var(--step-4)', margin: '0.75rem 0' }}>
+              Watch it, then read it
+            </h2>
+            <p className="text-muted">
+              Written companions to the{' '}
+              <a className="action-link" href={YOUTUBE_CHANNEL} target="_blank" rel="noopener noreferrer">
+                OverflowByte videos
+              </a>
+              , with the commands, diagrams and the details that don&apos;t fit on screen.
+            </p>
+          </header>
+
+          <div className="grid deck-grid" style={{ gap: 'clamp(1.25rem, 3vw, 1.75rem)' }}>
+            {videoPosts.map(({ slug, frontmatter: fm, content }) => {
+              const cover = coverImage(fm, content);
+              return (
+                <article
+                  key={slug}
+                  className={`card card-pad card-interactive story-card reveal${cover ? ' has-cover' : ''}`}
+                >
+                  <div className="story-body">
+                    <div className="cluster" style={{ marginBottom: '0.8rem' }}>
+                      <span className="badge badge-accent video-badge">
+                        <FontAwesomeIcon icon={faYoutube} className="fa-ico" />
+                        Video + article
+                      </span>
+                      {fm.series && <span className="badge badge-neutral">{fm.series}</span>}
+                      {fm.date && (
+                        <span className="meta">
+                          <FontAwesomeIcon icon={faCalendar} className="fa-ico" />
+                          {fm.date}
+                        </span>
+                      )}
+                    </div>
+                    <h3 style={{ fontSize: 'var(--step-2)', marginBottom: '0.5rem' }}>
+                      <Link className="title-link" href={`/blog/${slug}`}>
+                        {fm.title ?? slug}
+                      </Link>
+                    </h3>
+                    {fm.subtitle && <p className="text-muted">{fm.subtitle}</p>}
+                    <div style={{ marginTop: '1.1rem' }}>
+                      <Link className="btn btn-primary btn-sm" href={`/blog/${slug}`}>
+                        Read & watch
+                        <FontAwesomeIcon icon={faArrowRight} className="fa-ico" />
+                      </Link>
+                    </div>
+                  </div>
+                  {cover && (
+                    // Decorative duplicate of the title link, so keyboard and screen readers skip it.
+                    <Link className="story-thumb" href={`/blog/${slug}`} tabIndex={-1} aria-hidden="true">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={cover} alt="" loading="lazy" decoding="async" />
+                    </Link>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {archive.length > 0 && (
         <section style={{ marginTop: 'var(--section)' }} aria-labelledby="archive-title">
