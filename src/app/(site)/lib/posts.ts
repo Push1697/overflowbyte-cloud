@@ -87,3 +87,12 @@ export function toTime(date?: string): number {
   const t = date ? Date.parse(date) : NaN;
   return Number.isNaN(t) ? 0 : t;
 }
+
+/** Standalone guides: not a numbered flagship, a video companion or an archive import. Newest first. */
+export function getGuidePosts(): Post[] {
+  return getPostSlugs()
+    .filter((slug) => !/^\d{2}-/.test(slug))
+    .map(getPost)
+    .filter((p): p is Post => p !== null && !p.frontmatter.video && !p.frontmatter.source)
+    .sort((a, b) => toTime(b.frontmatter.date) - toTime(a.frontmatter.date));
+}

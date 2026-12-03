@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faMedium, faYoutube } from '@fortawesome/free-brands-svg-icons';
 import {
   faArrowRight,
+  faBookOpen,
   faBoxArchive,
   faCalendar,
   faGraduationCap,
@@ -11,7 +12,7 @@ import {
   faUpRightFromSquare,
   faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons';
-import { coverImage, getArchivePosts, getVideoPosts } from '../lib/posts';
+import { coverImage, getArchivePosts, getGuidePosts, getVideoPosts } from '../lib/posts';
 import { YOUTUBE_CHANNEL } from '../lib/youtube';
 
 export const metadata: Metadata = {
@@ -167,6 +168,7 @@ const FLAGSHIPS: Flagship[] = [
 export default function BlogIndexPage() {
   const archive = getArchivePosts();
   const videoPosts = getVideoPosts();
+  const guides = getGuidePosts();
 
   return (
     <div className="shell section">
@@ -274,6 +276,69 @@ export default function BlogIndexPage() {
             </article>
         ))}
       </div>
+
+      {guides.length > 0 && (
+        <section style={{ marginTop: 'var(--section)' }} aria-labelledby="guides-title">
+          <header style={{ maxWidth: '56rem', marginBottom: 'clamp(1.5rem, 4vw, 2.25rem)' }}>
+            <p className="eyebrow">
+              <FontAwesomeIcon icon={faBookOpen} className="fa-ico" />
+              New guides
+            </p>
+            <h2 id="guides-title" style={{ fontSize: 'var(--step-4)', margin: '0.75rem 0' }}>
+              Learn it end to end
+            </h2>
+            <p className="text-muted">
+              Standalone guides that take one topic from first principles to production.
+            </p>
+          </header>
+
+          <div className="grid deck-grid" style={{ gap: 'clamp(1.25rem, 3vw, 1.75rem)' }}>
+            {guides.map(({ slug, frontmatter: fm, content }) => {
+              const cover = coverImage(fm, content);
+              return (
+                <article
+                  key={slug}
+                  className={`card card-pad card-interactive story-card reveal${cover ? ' has-cover' : ''}`}
+                >
+                  <div className="story-body">
+                    <div className="cluster" style={{ marginBottom: '0.8rem' }}>
+                      <span className="badge badge-accent video-badge">
+                        <FontAwesomeIcon icon={faBookOpen} className="fa-ico" />
+                        Guide
+                      </span>
+                      {fm.series && <span className="badge badge-neutral">{fm.series}</span>}
+                      {fm.date && (
+                        <span className="meta">
+                          <FontAwesomeIcon icon={faCalendar} className="fa-ico" />
+                          {fm.date}
+                        </span>
+                      )}
+                    </div>
+                    <h3 style={{ fontSize: 'var(--step-2)', marginBottom: '0.5rem' }}>
+                      <Link className="title-link" href={`/blog/${slug}`}>
+                        {fm.title ?? slug}
+                      </Link>
+                    </h3>
+                    {fm.subtitle && <p className="text-muted">{fm.subtitle}</p>}
+                    <div style={{ marginTop: '1.1rem' }}>
+                      <Link className="btn btn-primary btn-sm" href={`/blog/${slug}`}>
+                        Read the guide
+                        <FontAwesomeIcon icon={faArrowRight} className="fa-ico" />
+                      </Link>
+                    </div>
+                  </div>
+                  {cover && (
+                    <Link className="story-thumb" href={`/blog/${slug}`} tabIndex={-1} aria-hidden="true">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={cover} alt="" loading="lazy" decoding="async" />
+                    </Link>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {videoPosts.length > 0 && (
         <section style={{ marginTop: 'var(--section)' }} aria-labelledby="videos-title">

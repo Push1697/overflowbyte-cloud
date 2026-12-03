@@ -14,7 +14,9 @@ import HeroTrace from './components/HeroTrace';
 import SystemBar from './components/SystemBar';
 import HexWordmark from './components/HexWordmark';
 import ByteBuffer from './components/ByteBuffer';
-import { getPostSlugs } from './lib/posts';
+import FeedCard from './components/FeedCard';
+import { coverImage, getPostSlugs } from './lib/posts';
+import { getLatest, getTopPosts, type FeedItem } from './lib/latest';
 import { DECKS } from './lib/questions';
 import { LABS } from './lib/labs';
 
@@ -68,6 +70,17 @@ const FOCUS = [
 export default function HomePage() {
   const published = getPostSlugs().length;
   const cards = DECKS.reduce((n, deck) => n + deck.cards.length, 0);
+  const [lead, ...recent] = getLatest(7);
+  const top: FeedItem[] = getTopPosts().map((p) => ({
+    kind: /^d{2}-/.test(p.slug) ? 'flagship' : p.frontmatter.video ? 'video' : 'guide',
+    href: `/blog/${p.slug}`,
+    title: p.frontmatter.title ?? p.slug,
+    subtitle: p.frontmatter.subtitle,
+    date: p.frontmatter.date ?? '',
+    time: 0,
+    cover: coverImage(p.frontmatter, p.content),
+    series: p.frontmatter.series,
+  }));
 
   return (
     <>
@@ -127,6 +140,28 @@ export default function HomePage() {
           </dl>
         </div>
       </section>
+
+      {/* Newest first: every article and newsletter issue, as of the last build. */}
+      {lead && (
+        <section className="shell section" id="latest" aria-labelledby="latest-heading">
+          <div className="section-head reveal">
+            <div>
+              <h2 id="latest-heading">Latest from OverflowByte</h2>
+              <p>New articles, video companions and the weekly newsletter — newest first.</p>
+            </div>
+            <Link className="action-link" href="/newsletter">
+              All newsletter issues
+              <FontAwesomeIcon icon={faArrowRight} className="fa-ico" />
+            </Link>
+          </div>
+          <FeedCard item={lead} lead />
+          <div className="grid grid-3 feed-grid">
+            {recent.map((item) => (
+              <FeedCard key={item.href} item={item} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* The proof bench: the thesis is operable before it is argued. */}
       <section className="shell section" id="proof-bench" aria-labelledby="bench-heading">
@@ -308,13 +343,13 @@ export default function HomePage() {
       <section className="shell section">
         <div className="section-head reveal">
           <div>
-            <h2>Flagship articles</h2>
+            <h2>Top articles</h2>
             <p>
-              Long-form deep-dives, published here and syndicated to Medium.
+              The deep-dives readers return to most — start with the flagship, then pick a thread.
             </p>
           </div>
           <Link className="action-link" href="/blog">
-            All 10 flagships
+            All articles
             <FontAwesomeIcon icon={faArrowRight} className="fa-ico" />
           </Link>
         </div>
@@ -358,6 +393,12 @@ export default function HomePage() {
             </Link>
           </div>
         </article>
+
+        <div className="grid grid-3 feed-grid">
+          {top.map((item) => (
+            <FeedCard key={item.href} item={item} />
+          ))}
+        </div>
       </section>
 
       <section className="shell section">
